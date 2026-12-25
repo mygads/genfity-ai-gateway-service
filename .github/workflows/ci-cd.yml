@@ -210,9 +210,7 @@ jobs:
             fi
             echo "✅ Running revision matches deployed commit"
 
-            # Cleanup old images
-            echo "🧹 Cleaning up..."
-            docker image prune -af --filter "until=24h" || true
+            # Image lama dihapus tiap malam oleh docker-bersih di server. Jangan prune di sini: versi untuk rollback ikut hilang.
 
             echo "✅ Deployment complete!"
           ENDSSH
@@ -244,30 +242,3 @@ jobs:
           echo "## 🚀 AI Gateway Deployment Successful" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**URL:** https://ai.genfity.com" >> $GITHUB_STEP_SUMMARY
-
-  # ===================================================================================
-  # CLEANUP JOB
-  # ===================================================================================
-  cleanup:
-    name: Cleanup Old Resources
-    runs-on: ubuntu-latest
-    needs: [deploy]
-    if: always()
-
-    steps:
-      - name: Setup SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
-
-      - name: Cleanup server
-        continue-on-error: true
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-        run: |
-          ssh $VPS_USER@$VPS_HOST 'echo "🧹 Running scheduled cleanup..." && \
-            docker system prune -f --filter "until=24h" && \
-            echo "✅ Cleanup complete!"'
