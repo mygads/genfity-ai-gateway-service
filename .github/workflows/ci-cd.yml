@@ -256,3 +256,27 @@ jobs:
           echo "## 🚀 AI Gateway Deployment Successful" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**URL:** https://ai.genfity.com" >> $GITHUB_STEP_SUMMARY
+
+  # ===================================================================================
+  # KABARI TELEGRAM KALAU GAGAL
+  # ===================================================================================
+  lapor-gagal:
+    name: Kabari kalau gagal
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [test, build, deploy]
+    if: ${{ failure() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    permissions: {}
+    steps:
+      - name: Kirim ke Telegram
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PESAN: |-
+            🔴 Rilis gagal: ${{ github.event.repository.name }}
+            Commit ${{ github.sha }} oleh ${{ github.actor }}
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$CHAT_ID" ]; then echo "TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum diisi"; exit 0; fi
+          printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TOKEN" \
+            | curl -sSf -m 20 --retry 3 -o /dev/null -K - --data-urlencode "chat_id=$CHAT_ID" --data-urlencode "text=$PESAN"
