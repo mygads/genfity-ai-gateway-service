@@ -1,0 +1,29 @@
+# PR update dibuat tiap Senin pagi. CI mengetesnya; tidak ada yang naik ke prod sebelum PR digabung.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Asia/Jakarta }
+    # Versi yang baru terbit ditunggu dulu 7 hari, untuk menghindari paket yang disusupi.
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 3
+    groups:
+      kecil: { update-types: [minor, patch] }
+
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Asia/Jakarta }
+    # Versi yang baru terbit ditunggu dulu 7 hari, untuk menghindari paket yang disusupi.
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 3
+    groups:
+      kecil: { update-types: [minor, patch] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Asia/Jakarta }
+    # Versi yang baru terbit ditunggu dulu 7 hari, untuk menghindari paket yang disusupi.
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 3
+    groups:
+      kecil: { update-types: [minor, patch] }
